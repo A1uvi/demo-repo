@@ -2,7 +2,7 @@
 """Exhaustively interleave small groups of requests against the real app.py.
 
 check.py                 check the working tree
-check.py --self-test     also prove the check fails on four broken variants
+check.py --self-test     also prove the check fails on every broken variant
 
 Exit 0: holds. 1: counterexample found. 2: the check itself needs attention.
 See ../SKILL.md for the property and its limits.
@@ -29,29 +29,35 @@ OPS = {
     "toggle 1": ("/toggle/1", {}),
     "toggle 2": ("/toggle/2", {}),
     "edit 2 to 'E'": ("/edit/2", {"title": "E"}),
-    "edit 2 to blank": ("/edit/2", {"title": "  "}),
+    "edit 2 to 'H' at High": ("/edit/2", {"title": "H", "priority": "1"}),
+    "edit 2 to blank": ("/edit/2", {"title": "  ", "priority": "1"}),
     "delete 2": ("/delete/2", {}),
-    "add 'C'": ("/add", {"title": "C"}),
+    "add 'C' at High": ("/add", {"title": "C", "priority": "1"}),
     "add blank": ("/add", {"title": "  "}),
 }
 WRITES = {name for name in OPS if "blank" not in name}
 
 
 def expected(name, state):
-    """What one request should do. state = (next id, {id: (title, done, due)})."""
+    """What one request should do.
+
+    state = (next id, {id: (title, done, due, priority)}).
+    """
     next_id, todos = state
     todos = dict(todos)
     if name.startswith("toggle"):
         key = int(name[-1])
         if key in todos:
-            title, done, due = todos[key]
-            todos[key] = (title, 1 - done, due)
+            title, done, *rest = todos[key]
+            todos[key] = (title, 1 - done, *rest)
     elif name == "edit 2 to 'E'" and 2 in todos:
         todos[2] = ("E", *todos[2][1:])
+    elif name == "edit 2 to 'H' at High" and 2 in todos:
+        todos[2] = ("H", *todos[2][1:3], 1)
     elif name == "delete 2":
         todos.pop(2, None)
-    elif name == "add 'C'":
-        todos[next_id] = ("C", 0, None)
+    elif name == "add 'C' at High":
+        todos[next_id] = ("C", 0, None, 1)
         next_id += 1
     return next_id, todos
 
@@ -151,7 +157,7 @@ def load_app(folder, source):
 
 def read_rows(database):
     with contextlib.closing(sqlite3.connect(database)) as db:
-        query = "SELECT id, title, is_complete, due_date FROM todo"
+        query = "SELECT id, title, is_complete, due_date, priority FROM todo"
         return {row[0]: row[1:] for row in db.execute(query)}
 
 
@@ -207,9 +213,12 @@ def check(source, folder):
     module = load_app(folder, source)
     app, database = module.app, module.DATABASE
     client = app.test_client()
-    for form in ({"title": "A"}, {"title": "B", "due_date": "2099-01-31"}):
+    for form in (
+        {"title": "A"},
+        {"title": "B", "due_date": "2099-01-31", "priority": "3"},
+    ):
         client.post("/add", data=form)
-    start_rows = {1: ("A", 0, None), 2: ("B", 0, "2099-01-31")}
+    start_rows = {1: ("A", 0, None, 2), 2: ("B", 0, "2099-01-31", 3)}
     if read_rows(database) != start_rows:
         raise CheckBroken(f"seeding through /add gave {read_rows(database)}")
     seed = database.read_bytes()
@@ -275,10 +284,33 @@ VARIANTS = {
         "DELETE FROM todo WHERE id >= ?",
     ),
     "edit never commits": (
-        '''(title, todo_id))
+        '''(title, submitted_priority(), todo_id),
+            )
             db.commit()
 ''',
-        "(title, todo_id))\n",
+        '''(title, submitted_priority(), todo_id),
+            )
+''',
+    ),
+    "edit without a priority resets it": (
+        "COALESCE(?, priority)",
+        "COALESCE(?, 2)",
+    ),
+    "edit reads the priority, then writes it back": (
+        '''            db.execute(
+                "UPDATE todo SET title = ?, priority = COALESCE(?, priority) WHERE id = ?",
+                (title, submitted_priority(), todo_id),
+            )
+''',
+        '''            row = db.execute(
+                "SELECT priority FROM todo WHERE id = ?", (todo_id,)
+            ).fetchone()
+            if row:
+                db.execute(
+                    "UPDATE todo SET title = ?, priority = ? WHERE id = ?",
+                    (title, submitted_priority() or row[0], todo_id),
+                )
+''',
     ),
 }
 

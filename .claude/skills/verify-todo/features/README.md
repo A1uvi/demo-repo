@@ -20,8 +20,9 @@ The maintained list of what a user can do in the app and how to prove it works. 
 
 ## Features
 
-- [Add a todo](./add.md): title, optional due date, blank titles.
+- [Add a todo](./add.md): title, optional due date, priority, blank titles.
 - [Complete a todo](./complete.md): tick and untick.
-- [Edit a title](./edit.md): open, save, cancel.
+- [Edit a todo](./edit.md): title and priority; open, save, cancel.
 - [Delete a todo](./delete.md): remove one, leave the rest.
 - [Due dates](./due-dates.md): sort order and the overdue mark.
+- [Priorities](./priorities.md): set, change, show, and order within a date.

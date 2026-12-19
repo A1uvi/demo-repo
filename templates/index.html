@@ -1,3 +1,10 @@
+{% macro priority_select(selected) %}
+  <select name="priority" aria-label="Priority">
+    {% for level, label in priorities.items() %}
+      <option value="{{ level }}"{{ ' selected' if level == selected else '' }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+{% endmacro -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -12,6 +19,7 @@
     <form action="{{ url_for('add') }}" method="post">
       <input type="text" name="title" placeholder="What needs doing?" autocomplete="off" required>
       <input type="date" name="due_date">
+      {{ priority_select(default_priority) }}
       <button type="submit">Add</button>
     </form>
 
@@ -27,11 +35,13 @@
           {% if editing_id == todo['id'] %}
             <form action="{{ url_for('edit', todo_id=todo['id']) }}" method="post" class="edit-form">
               <input type="text" name="title" value="{{ todo['title'] }}" autocomplete="off" required autofocus>
+              {{ priority_select(todo['priority']) }}
               <button type="submit" class="save">Save</button>
               <a href="{{ url_for('index') }}" class="cancel">Cancel</a>
             </form>
           {% else %}
             <span class="title">{{ todo['title'] }}</span>
+            <span class="priority priority-{{ todo['priority'] }}">{{ priorities[todo['priority']] }}</span>
             {% if todo['due_date'] %}
               <span class="due-date">{{ todo['due_date'] }}{{ ' (overdue)' if overdue else '' }}</span>
             {% endif %}

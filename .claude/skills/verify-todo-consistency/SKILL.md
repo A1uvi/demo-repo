@@ -34,10 +34,11 @@ No verifier runs on Python code that talks to SQLite, so this is an exhaustive b
 | `init_db` | `AUTOINCREMENT`, so an id is never reused and a stale tab cannot hit a newer todo |
 | `get_db`, `close_db` | one connection per request |
 | `add`, `toggle`, `edit` (POST), `delete` | one SQL write per request, committed, limited to `WHERE id = ?` |
+| `edit` (POST), `submitted_priority` | an edit without a priority keeps the stored one inside that same write, not by reading it first |
 
-Scope: every group of one to three requests from toggle 1, toggle 2, edit 2, blank edit 2, delete 2, add and blank add, starting from two unfinished todos.
+Scope: every group of one to three requests from toggle 1, toggle 2, edit 2 without a priority, edit 2 to High, blank edit 2, delete 2, add at High and blank add, starting from two unfinished todos, one at the default priority and one at Low.
 
-Not covered: four or more overlapping requests, longer histories, pages and GET requests, due-date handling, two processes starting at once, crashes, and SQLite's 5-second lock timeout. SQL sent by a route other than `execute` on a connection or cursor is not traced.
+Not covered: four or more overlapping requests, longer histories, pages and GET requests, due-date handling, list order, invalid priorities, upgrading an older `todo.db`, two processes starting at once, crashes, and SQLite's 5-second lock timeout. SQL sent by a route other than `execute` on a connection or cursor is not traced.
 
 **Sync commit:** `ccc55985998d8bbae935cbde65c8ea9622c69cd3`
 

@@ -1,6 +1,6 @@
 ---
 name: verify-todo
-description: "Drive the real Flask todo app the way a user does and capture proof. Use after changing app.py, templates/ or static/, or when asked to check that adding, editing, completing, deleting or due dates work in the running app."
+description: "Drive the real Flask todo app the way a user does and capture proof. Use after changing app.py, templates/ or static/, or when asked to check that adding, editing, completing, deleting, due dates or priorities work in the running app."
 ---
 
 # Verify the todo app

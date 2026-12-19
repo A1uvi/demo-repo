@@ -4,7 +4,7 @@ Dated todos sort first, soonest at the top, and unfinished ones past their date 
 
 ## Sub-features
 
-- `due-order` lists dated todos by date, then undated ones in the order they were added.
+- `due-order` lists dated todos by date, then undated ones. Todos with the same date, or with none, go by [priority](./priorities.md), then in the order they were added.
 - `due-overdue` marks an unfinished todo whose date has passed.
 - `due-done` drops the mark once the todo is done.
 
