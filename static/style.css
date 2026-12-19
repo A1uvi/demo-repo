@@ -24,7 +24,8 @@ main > form {
   margin-bottom: 1.5rem;
 }
 
-main > form input[type='text'] {
+main > form input[type='text'],
+main > form input[type='search'] {
   flex: 1;
   padding: 0.5rem;
   font-size: 1rem;
@@ -38,6 +39,17 @@ main > form input[type='date'] {
 main > form button {
   padding: 0.5rem 1rem;
   cursor: pointer;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+nav a[aria-current] {
+  color: #000;
+  font-weight: bold;
 }
 
 ul {
@@ -92,6 +104,8 @@ button.delete {
   cursor: pointer;
 }
 
+nav a,
+li.empty a,
 a.edit,
 a.cancel {
   font-size: 0.85rem;
@@ -100,6 +114,8 @@ a.cancel {
   cursor: pointer;
 }
 
+nav a:hover,
+li.empty a:hover,
 a.edit:hover,
 a.cancel:hover {
   text-decoration: underline;

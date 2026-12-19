@@ -15,34 +15,52 @@
       <button type="submit">Add</button>
     </form>
 
+    <form action="{{ url_for('index') }}" method="get">
+      <input type="search" name="q" value="{{ view.q or '' }}" placeholder="Search titles" aria-label="Search titles">
+      {% if view.status %}
+        <input type="hidden" name="status" value="{{ view.status }}">
+      {% endif %}
+      <button type="submit">Search</button>
+    </form>
+
+    <nav aria-label="Filter todos">
+      {% for status in [none] + filters|list %}
+        <a href="{{ url_for('index', q=view.q, status=status) }}"{% if status == view.status %} aria-current="page"{% endif %}>{{ (status or 'all')|capitalize }}</a>
+      {% endfor %}
+    </nav>
+
     <ul>
       {% for todo in todos %}
         {% set overdue = todo['due_date'] and not todo['is_complete'] and todo['due_date'] < today %}
         <li class="{{ 'done' if todo['is_complete'] else '' }} {{ 'overdue' if overdue else '' }}">
-          <form action="{{ url_for('toggle', todo_id=todo['id']) }}" method="post" class="toggle-form">
+          <form action="{{ url_for('toggle', todo_id=todo['id'], **view) }}" method="post" class="toggle-form">
             <button type="submit" class="toggle">
               {{ '☑' if todo['is_complete'] else '☐' }}
             </button>
           </form>
           {% if editing_id == todo['id'] %}
-            <form action="{{ url_for('edit', todo_id=todo['id']) }}" method="post" class="edit-form">
+            <form action="{{ url_for('edit', todo_id=todo['id'], **view) }}" method="post" class="edit-form">
               <input type="text" name="title" value="{{ todo['title'] }}" autocomplete="off" required autofocus>
               <button type="submit" class="save">Save</button>
-              <a href="{{ url_for('index') }}" class="cancel">Cancel</a>
+              <a href="{{ url_for('index', **view) }}" class="cancel">Cancel</a>
             </form>
           {% else %}
             <span class="title">{{ todo['title'] }}</span>
             {% if todo['due_date'] %}
               <span class="due-date">{{ todo['due_date'] }}{{ ' (overdue)' if overdue else '' }}</span>
             {% endif %}
-            <a href="{{ url_for('edit', todo_id=todo['id']) }}" class="edit">Edit</a>
-            <form action="{{ url_for('delete', todo_id=todo['id']) }}" method="post">
+            <a href="{{ url_for('edit', todo_id=todo['id'], **view) }}" class="edit">Edit</a>
+            <form action="{{ url_for('delete', todo_id=todo['id'], **view) }}" method="post">
               <button type="submit" class="delete">Delete</button>
             </form>
           {% endif %}
         </li>
       {% else %}
-        <li class="empty">No todos yet — add one above.</li>
+        {% if view.q or view.status %}
+          <li class="empty">No todos match. <a href="{{ url_for('index') }}">Show all</a></li>
+        {% else %}
+          <li class="empty">No todos yet — add one above.</li>
+        {% endif %}
       {% endfor %}
     </ul>
   </main>

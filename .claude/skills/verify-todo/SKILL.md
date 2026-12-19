@@ -1,6 +1,6 @@
 ---
 name: verify-todo
-description: "Drive the real Flask todo app the way a user does and capture proof. Use after changing app.py, templates/ or static/, or when asked to check that adding, editing, completing, deleting or due dates work in the running app."
+description: "Drive the real Flask todo app the way a user does and capture proof. Use after changing app.py, templates/ or static/, or when asked to check that adding, editing, completing, deleting, searching, filtering or due dates work in the running app."
 ---
 
 # Verify the todo app
@@ -29,7 +29,7 @@ Read-only. It exits non-zero if the process is gone, the port does not serve thi
 
 ## Drive
 
-Open [features/README.md](features/README.md), then follow the file for the feature. The form routes are `POST /add`, `POST /toggle/<id>`, `POST /edit/<id>` and `POST /delete/<id>`. The edit form opens at `GET /edit/<id>`. Each POST answers `302` to `/`.
+Open [features/README.md](features/README.md), then follow the file for the feature. The form routes are `POST /add`, `POST /toggle/<id>`, `POST /edit/<id>` and `POST /delete/<id>`. The edit form opens at `GET /edit/<id>`. The list takes `?q=<text>` and `?status=active|completed|overdue`. Each POST answers `302`: add to `/`, the others to `/` with the same `q` and `status` as their action URL.
 
 Read ids from the form actions in the page, as the browser does. Do not call the Flask functions or write to the database to set up or perform an action.
 

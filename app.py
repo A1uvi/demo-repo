@@ -7,6 +7,12 @@ from flask import Flask, g, redirect, render_template, request, url_for
 
 DATABASE = Path(__file__).parent / "todo.db"
 
+FILTERS = {
+    "active": "is_complete = 0",
+    "completed": "is_complete = 1",
+    "overdue": "is_complete = 0 AND due_date < :today",
+}
+
 app = Flask(__name__)
 
 
@@ -46,15 +52,38 @@ def init_db():
 init_db()
 
 
+def current_view():
+    status = request.args.get("status")
+    return {
+        "q": request.args.get("q", "").strip() or None,
+        "status": status if status in FILTERS else None,
+    }
+
+
+def render_todos(editing_id=None):
+    view = current_view()
+    today = date.today().isoformat()
+    where = f"WHERE {FILTERS[view['status']]}" if view["status"] else ""
+    todos = get_db().execute(
+        f"SELECT * FROM todo {where} ORDER BY (due_date IS NULL), due_date, id",
+        {"today": today},
+    ).fetchall()
+    if view["q"]:
+        needle = view["q"].casefold()
+        todos = [todo for todo in todos if needle in todo["title"].casefold()]
+    return render_template(
+        "index.html",
+        todos=todos,
+        today=today,
+        editing_id=editing_id,
+        view=view,
+        filters=FILTERS,
+    )
+
+
 @app.route("/")
 def index():
-    db = get_db()
-    todos = db.execute(
-        "SELECT * FROM todo ORDER BY (due_date IS NULL), due_date, id"
-    ).fetchall()
-    return render_template(
-        "index.html", todos=todos, today=date.today().isoformat(), editing_id=None
-    )
+    return render_todos()
 
 
 @app.route("/add", methods=["POST"])
@@ -77,25 +106,20 @@ def toggle(todo_id):
         "UPDATE todo SET is_complete = 1 - is_complete WHERE id = ?", (todo_id,)
     )
     db.commit()
-    return redirect(url_for("index"))
+    return redirect(url_for("index", **current_view()))
 
 
 @app.route("/edit/<int:todo_id>", methods=["GET", "POST"])
 def edit(todo_id):
-    db = get_db()
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if title:
+            db = get_db()
             db.execute("UPDATE todo SET title = ? WHERE id = ?", (title, todo_id))
             db.commit()
-        return redirect(url_for("index"))
+        return redirect(url_for("index", **current_view()))
 
-    todos = db.execute(
-        "SELECT * FROM todo ORDER BY (due_date IS NULL), due_date, id"
-    ).fetchall()
-    return render_template(
-        "index.html", todos=todos, today=date.today().isoformat(), editing_id=todo_id
-    )
+    return render_todos(editing_id=todo_id)
 
 
 @app.route("/delete/<int:todo_id>", methods=["POST"])
@@ -103,7 +127,7 @@ def delete(todo_id):
     db = get_db()
     db.execute("DELETE FROM todo WHERE id = ?", (todo_id,))
     db.commit()
-    return redirect(url_for("index"))
+    return redirect(url_for("index", **current_view()))
 
 
 if __name__ == "__main__":

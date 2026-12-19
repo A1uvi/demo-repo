@@ -5,7 +5,7 @@ A user removes one todo for good.
 ## Sub-features
 
 - `delete-one` removes the chosen todo and no other.
-- `delete-last` brings back the empty-list message.
+- `delete-last` brings back the empty-list message, when no search or filter is on.
 
 ## How to get to it (user POV)
 
