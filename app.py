@@ -62,7 +62,7 @@ def submitted_priority():
 
 def render_todos(editing_id=None):
     todos = get_db().execute(
-        "SELECT * FROM todo ORDER BY (due_date IS NULL), due_date, priority, id"
+        "SELECT * FROM todo ORDER BY priority, (due_date IS NULL), due_date, id"
     ).fetchall()
     return render_template(
         "index.html",

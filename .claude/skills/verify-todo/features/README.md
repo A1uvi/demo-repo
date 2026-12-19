@@ -25,4 +25,4 @@ The maintained list of what a user can do in the app and how to prove it works. 
 - [Edit a todo](./edit.md): title and priority; open, save, cancel.
 - [Delete a todo](./delete.md): remove one, leave the rest.
 - [Due dates](./due-dates.md): sort order and the overdue mark.
-- [Priorities](./priorities.md): set, change, show, and order within a date.
+- [Priorities](./priorities.md): set, change, show, and order the list.
