@@ -40,12 +40,12 @@ Scope: every group of one to three requests from toggle 1, toggle 2, edit 2 with
 
 Not covered: four or more overlapping requests, longer histories, pages and GET requests, due-date handling, list order, invalid priorities, upgrading an older `todo.db`, two processes starting at once, crashes, and SQLite's 5-second lock timeout. SQL sent by a route other than `execute` on a connection or cursor is not traced.
 
-**Sync commit:** `ccc55985998d8bbae935cbde65c8ea9622c69cd3`
+**Sync commit:** `0f2776e06f593129d934e03e623eff8b0821d26c`
 
 This is the last commit at which the check was confirmed to describe the code. See what changed since:
 
 ```
-git diff ccc55985998d8bbae935cbde65c8ea9622c69cd3 -- app.py
+git diff 0f2776e06f593129d934e03e623eff8b0821d26c -- app.py
 ```
 
 If the diff touches a function in the table, the check needs another look.
