@@ -9,5 +9,8 @@
   },
   "enabledPlugins": {
     "pstack@cursor-plugins": true
+  },
+  "env": {
+    "PORT": "5103"
   }
 }
