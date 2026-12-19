@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -106,4 +107,6 @@ def delete(todo_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Default to 5001: on macOS, AirPlay Receiver holds port 5000 and answers
+    # with a confusing HTTP 403 whenever this app is not running.
+    app.run(debug=True, port=int(os.environ.get("PORT", 5001)))
