@@ -9,5 +9,8 @@
   },
   "enabledPlugins": {
     "agent-skills@addy-agent-skills": true
+  },
+  "env": {
+    "PORT": "5101"
   }
 }
