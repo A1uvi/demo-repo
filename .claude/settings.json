@@ -12,5 +12,14 @@
   },
   "env": {
     "PORT": "5101"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr list:*)"
+    ]
   }
 }
